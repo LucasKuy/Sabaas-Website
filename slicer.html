@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sabaa Slicer 🍓</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Poppins', sans-serif;
+      background: #4e342e;
+    }
+
+    canvas {
+      display: block;
+      margin: 0 auto;
+      background: #6d4c41 url('https://www.transparenttextures.com/patterns/wood-pattern.png');
+      background-size: contain;
+      border: 5px solid #ff5c8a;
+      border-radius: 16px;
+    }
+
+    #overlay {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      color: #fff;
+      font-size: 20px;
+      font-weight: bold;
+      z-index: 10;
+      text-shadow: 1px 1px 2px black;
+    }
+
+    .victory-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      border: 3px solid #ff5c8a;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+      z-index: 1000;
+      text-align: center;
+      font-size: 18px;
+      animation: popIn 0.4s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: translate(-50%, -50%) scale(0.7); opacity: 0; }
+      to   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    #startBtn, #resetBtn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 20px 40px;
+      font-size: 24px;
+      background-color: #ff5c8a;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      box-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    #resetBtn {
+      display: none;
+      top: calc(50% + 100px);
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="600" height="700"></canvas>
+<div id="overlay">Sliced: 0 | Time: 45s | ❤️❤️</div>
+<button id="startBtn">Click to Start Sabaa Slicer 💖</button>
+<button id="resetBtn">Play Again</button>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+const overlay = document.getElementById("overlay");
+const startBtn = document.getElementById("startBtn");
+const resetBtn = document.getElementById("resetBtn");
+
+let fruits = [], splatters = [], score = 0, timeLeft = 45, isRunning = false, lives = 2;
+let mouseTrail = [], spawnInterval, countdownInterval, superBerryUsed = false;
+
+const fruitTypes = [
+  { emoji: "🍓", type: "normal", points: 1 },
+  { emoji: "🍇", type: "normal", points: 1 },
+  { emoji: "🍒", type: "normal", points: 1 },
+  { emoji: "💣", type: "bomb", points: 0 },
+  { emoji: "🌟", type: "super", points: 10 }
+];
+
+function spawnFruit() {
+  if (!isRunning) return;
+  const count = Math.floor(Math.random() * 2) + 1;
+
+  for (let i = 0; i < count; i++) {
+    const x = Math.random() * (canvas.width - 60) + 30;
+    const y = canvas.height + 30;
+
+    let fruit;
+    const rand = Math.random();
+    if (!superBerryUsed && rand < 0.05) {
+      fruit = fruitTypes[4];
+      superBerryUsed = true;
+    } else if (rand < 0.3) {
+      fruit = fruitTypes[3];
+    } else {
+      fruit = fruitTypes[Math.floor(Math.random() * 3)];
+    }
+
+    // ✨ Adjusted for lower height and slower movement
+    const speedY = fruit.type === "super" ? -(Math.random() * 1 + 10) : -(Math.random() * 1 + 8);
+    const gravity = fruit.type === "super" ? 0.08 : 0.05;
+    const speedX = (Math.random() - 0.5) * 1.2;
+    const rotationSpeed = (Math.random() - 0.5) * 0.1;
+
+    fruits.push({
+      x, y, vx: speedX, vy: speedY, rotation: 0,
+      rotationSpeed, gravity, ...fruit
+    });
+  }
+}
+
+function update() {
+  if (!isRunning) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  fruits.forEach((f, i) => {
+    f.x += f.vx;
+    f.y += f.vy;
+    f.vy += f.gravity;
+    f.rotation += f.rotationSpeed;
+
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.rotation);
+    ctx.font = f.type === "super" ? "58px Arial" : "48px Arial";
+    ctx.shadowColor = f.type === "super" ? "#ffff00" : "rgba(255,255,255,0.8)";
+    ctx.shadowBlur = f.type === "super" ? 25 : 8;
+    ctx.fillStyle = "#fff";
+    ctx.fillText(f.emoji, 0, 0);
+    ctx.restore();
+
+    mouseTrail.forEach(p => {
+      const dx = f.x - p.x;
+      const dy = f.y - p.y;
+      if (Math.sqrt(dx * dx + dy * dy) < 30 && !f.sliced) {
+        f.sliced = true;
+        if (f.type === "bomb") {
+          lives--;
+          splatters.push({x: f.x, y: f.y, type: "bomb", life: 20});
+          if (lives === 0) {
+            endGame("💣 You sliced 2 bombs!");
+          }
+        } else if (f.type === "super") {
+          score += f.points;
+          if (lives < 2) lives++;
+          splatters.push({x: f.x, y: f.y, type: "super", life: 20});
+        } else {
+          score += f.points;
+          splatters.push({x: f.x, y: f.y, type: "fruit", life: 20});
+        }
+      }
+    });
+  });
+
+  fruits = fruits.filter(f => f.y < canvas.height + 50 && !f.sliced);
+
+  splatters.forEach((s, i) => {
+    if (s.life > 0) {
+      ctx.beginPath();
+      ctx.fillStyle = s.type === "bomb" ? "rgba(0,0,0,0.4)"
+                   : s.type === "super" ? "rgba(255,255,0,0.4)"
+                   : "rgba(255,0,0,0.4)";
+      ctx.arc(s.x, s.y, 30, 0, Math.PI * 2);
+      ctx.fill();
+      s.life--;
+    }
+  });
+  splatters = splatters.filter(s => s.life > 0);
+
+  ctx.strokeStyle = "#ff5c8a";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  mouseTrail.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.stroke();
+
+  overlay.innerText = `Sliced: ${score} | Time: ${timeLeft}s | ${"❤️".repeat(lives)}`;
+
+  requestAnimationFrame(update);
+}
+
+canvas.addEventListener("mousemove", (e) => {
+  if (!isRunning) return;
+  const rect = canvas.getBoundingClientRect();
+  mouseTrail.push({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+  if (mouseTrail.length > 12) mouseTrail.shift();
+});
+
+startBtn.addEventListener("click", () => {
+  startBtn.style.display = "none";
+  startGame();
+});
+
+resetBtn.addEventListener("click", () => {
+  resetBtn.style.display = "none";
+  document.querySelector(".victory-popup")?.remove();
+  startGame();
+});
+
+function startGame() {
+  score = 0;
+  timeLeft = 45;
+  lives = 2;
+  superBerryUsed = false;
+  isRunning = true;
+  fruits = [];
+  splatters = [];
+  mouseTrail = [];
+
+  spawnInterval = setInterval(spawnFruit, 800);
+  countdownInterval = setInterval(() => {
+    timeLeft--;
+    if (timeLeft <= 0) endGame("⏱️ Time's up!");
+  }, 1000);
+
+  update();
+}
+
+function endGame(message) {
+  isRunning = false;
+  clearInterval(spawnInterval);
+  clearInterval(countdownInterval);
+  showVictory(message);
+}
+
+function showVictory(message) {
+  const popup = document.createElement("div");
+  popup.className = "victory-popup";
+  popup.innerHTML = `<h2>${message}</h2><p>You sliced <strong>${score}</strong> fruits!</p>`;
+  document.body.appendChild(popup);
+  resetBtn.style.display = "block";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,418 @@
+/* Import font (safe no-conflict) */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+:root {
+  --pink-main: #ff5c8a;
+  --pink-dark: #ff2e6d;
+  --pink-light: #ffd1e5;
+  --mint-light: #dff9fb;
+  --mint-med: #c7ecee;
+  --accent-purple: #6c5ce7;
+  --accent-purple-dark: #4b4be0;
+  --card-radius: 20px;
+}
+
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(to bottom right, #ffe0ec, #cce7ff);
+  color: #333;
+  overflow-x: hidden;
+}
+
+/* ---------- HEADER REFRESH ---------- */
+.header {
+  position: relative;
+  overflow: hidden;
+  padding: 60px 20px 80px;
+  text-align: center;
+  background: linear-gradient(135deg, var(--pink-main), var(--accent-purple));
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.header h1 {
+  margin: 0 0 20px;
+  line-height: 1.15;
+  font-weight: 700;
+  font-size: clamp(1.8rem, 3vw, 3rem);
+}
+
+.header h1 .hdr-line.small {
+  display: block;
+  font-size: 0.6em;
+  font-weight: 400;
+  margin-top: 0.25em;
+}
+
+.header-emoji-splash {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  margin-bottom: 10px;
+  filter: drop-shadow(0 0 5px rgba(255,255,255,0.8));
+  animation: headerEmojiPulse 3s ease-in-out infinite;
+}
+
+@keyframes headerEmojiPulse {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.85; }
+}
+
+/* Cute character chips in header corners */
+.hdr-char {
+  position: absolute;
+  width: clamp(50px, 10vw, 90px);
+  aspect-ratio: 1/1;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 0 15px rgba(0,0,0,0.25);
+  z-index: 1;
+  animation: hdrFloat 4s ease-in-out infinite alternate;
+}
+@keyframes hdrFloat {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-10px) rotate(2deg); }
+}
+.hdr-cooky   { top: 15px; left: 15px; }
+.hdr-ironman { top: 30px; right: 25px; animation-delay: 1s; }
+.hdr-ahri    { bottom: 10px; left: 50%; transform: translateX(-50%); animation-delay: 0.5s; }
+
+/* Navbar pills */
+.navbar {
+  margin-top: 15px;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.nav-pill {
+  text-decoration: none;
+  padding: 10px 28px;
+  background: rgba(255,255,255,0.25);
+  color: #fff;
+  border-radius: 999px;
+  font-weight: 600;
+  backdrop-filter: blur(3px);
+  transition: all 0.25s ease;
+  border: 2px solid rgba(255,255,255,0.6);
+}
+.nav-pill:hover {
+  background: rgba(255,255,255,0.45);
+  transform: translateY(-2px) scale(1.03);
+}
+.nav-pill.active {
+  background: #fff;
+  color: var(--pink-main);
+  border-color: #fff;
+  transform: scale(1.05);
+}
+
+/* ---------- LAYOUT BELOW HEADER (UNCHANGED FUNCTIONALLY) ---------- */
+.games-container {
+  padding: 30px 20px;
+}
+
+.game-box {
+  margin: 40px auto;
+  padding: 20px;
+  background: linear-gradient(to bottom, var(--mint-light), var(--mint-med));
+  border-radius: var(--card-radius);
+  max-width: 600px;
+  text-align: center;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+/* Reaction Game */
+#reaction-box {
+  width: 250px;
+  height: 80px;
+  background-color: #dfe6e9;
+  margin: 20px auto;
+  line-height: 80px;
+  font-size: 20px;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+#reaction-box.ready {
+  background-color: #55efc4;
+  color: #2d3436;
+}
+
+#reaction-box.waiting {
+  background-color: #ffeaa7;
+  color: #2d3436;
+}
+
+#reaction-result {
+  margin-top: 10px;
+  font-weight: bold;
+  color: #2d3436;
+}
+
+/* Star Game */
+#star-score {
+  text-align: center;
+  font-weight: bold;
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+#start-star-game {
+  padding: 10px 25px;
+  border: none;
+  background-color: var(--accent-purple);
+  color: white;
+  border-radius: 30px;
+  cursor: pointer;
+  font-size: 16px;
+  margin-top: 10px;
+  transition: background-color 0.3s ease, transform 0.15s ease;
+}
+#start-star-game:hover {
+  background-color: var(--accent-purple-dark);
+  transform: scale(1.05);
+}
+
+.star {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  z-index: 9999;
+  cursor: pointer;
+}
+
+/* Memory Game */
+#memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 80px);
+  gap: 15px;
+  justify-content: center;
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+.memory-card {
+  background-color: #ffeaea;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 28px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  box-shadow: 2px 2px 6px rgba(0,0,0,0.2);
+}
+
+.memory-card:hover {
+  transform: scale(1.05);
+}
+
+.memory-card.matched {
+  background-color: #a2f3a2;
+  color: #333;
+}
+
+#reset-memory {
+  display: block;
+  margin: 20px auto;
+  background-color: #ff7675;
+  color: white;
+  font-size: 16px;
+  padding: 10px 25px;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 2px 2px 6px rgba(0,0,0,0.2);
+  transition: background-color 0.3s ease, transform 0.15s ease;
+}
+#reset-memory:hover {
+  background-color: #d63031;
+  transform: scale(1.05);
+}
+
+#memory-timer {
+  font-size: 16px;
+  font-weight: bold;
+  color: #2d3436;
+  margin-bottom: 10px;
+}
+
+/* Victory Popup */
+.victory-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  border: 3px solid var(--pink-main);
+  box-shadow: 0 0 15px rgba(0,0,0,0.2);
+  z-index: 10000;
+  text-align: center;
+  font-size: 18px;
+  width: 280px;
+  max-width: 90vw;
+}
+.victory-popup h2 {
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+.victory-popup img {
+  width: 100px;
+  height: auto;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+
+/* Flappy & Tic Containers */
+.flappy-container { height: 530px; }
+.flappy-frame {
+  width: 100%;
+  height: 500px;
+  border-radius: var(--card-radius);
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+  margin-top: 0;
+}
+.flappy-container h2 { margin-bottom: 10px; }
+
+.tic-container { height: 480px; }
+.tic-frame {
+  width: 100%;
+  height: 450px;
+  border-radius: var(--card-radius);
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+/* Footer */
+.footer {
+  padding: 20px;
+  text-align: center;
+  background-color: var(--pink-main);
+  color: white;
+  margin-top: 60px;
+}
+
+/* ---------- FLOATING GAME EMOJI ANIMATIONS ---------- */
+.game-emoji {
+  position: fixed;
+  z-index: 5000;
+  pointer-events: none;
+  opacity: 0;
+  animation: gameEmojiFloat 6s linear forwards;
+  will-change: transform, opacity;
+}
+@keyframes gameEmojiFloat {
+  0%   { transform: translateY(0) scale(0.6) rotate(0deg); opacity: 0; }
+  10%  { opacity: 1; }
+  70%  { opacity: 0.9; }
+  100% { transform: translateY(-120vh) scale(1.2) rotate(360deg); opacity: 0; }
+}
+
+/* small screens */
+@media (max-width: 480px) {
+  .hdr-char { display: none; } /* reduce clutter on tiny screens */
+  .header { padding: 50px 10px 60px; }
+  #reaction-box { width: 200px; }
+  #memory-grid { grid-template-columns: repeat(4, 60px); gap: 10px; }
+  .memory-card { width: 60px; height: 60px; font-size: 22px; }
+}
+/* Crossy Road Container */
+.crossy-container {
+  height: 680px;
+}
+
+.crossy-frame {
+  width: 100%;
+  height: 680px;
+  border-radius: var(--card-radius);
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+  margin-top: 0;
+}
+/* Maze Game styles */
+.maze-container {
+  height: 700px;
+  margin-bottom: 0px;
+}
+.maze-frame {
+  width: 100%;
+  height: 700px;
+  border-radius: var(--card-radius);
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+/* Sabaa Slicer */
+.slicer-container {
+  height: 700px;
+  margin-bottom: 20px;
+}
+
+.slicer-frame {
+  width: 100%;
+  height: 700px;
+  border-radius: var(--card-radius);
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+#mute-btn {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  background-color: #ff69b4;
+  color: white;
+  border: none;
+  padding: 10px;
+  font-size: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 10000;
+}
+/* Catch the Hearts Container */
+.catch-container {
+  height: 850px;
+  margin-bottom: 20px;
+}
+
+.catch-frame {
+  width: 100%;
+  height: 800px;
+  border-radius: var(--card-radius);
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+/* Sabaa's Bakery */
+.bakery-container {
+  height: 700px;
+  margin-bottom: 20px;
+}
+
+.bakery-frame {
+  width: 100%;
+  height: 680px;
+  border-radius: var(--card-radius);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Light the Candles Game */
+.candles-container {
+  height: 700px;
+  margin-bottom: 20px;
+}
+
+.candles-frame {
+  width: 100%;
+  height: 700px;
+  border-radius: var(--card-radius);
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}

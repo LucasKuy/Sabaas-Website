@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Why I Love You ❤️</title>
+  <link rel="stylesheet" href="about-style.css" />
+</head>
+<body>
+  <header class="header fancy-header">
+  <div class="header-bg">
+    <h1 class="shimmer-text">Why I Love You, Sabaa 💖</h1>
+  </div>
+  <nav class="navbar">
+    <a href="index.html" class="nav-btn">Home</a>
+    <a href="games.html" class="nav-btn">Games</a>
+    <a href="about.html" class="nav-btn active">Why I Love You</a>
+  </nav>
+</header>
+
+
+  <section class="love-note">
+    <h2>To My Favorite Person Ever 💕</h2>
+    <p>To my beautiful Sabaa,
+Every day with you is such a blessing, and I feel so special knowing that you chose me to be yours. Everything we do together makes me so happy and excited for our future. Watching shows, listening to music, playing games, laughing together, and all the many cute dates we've had so far warm and heal my heart in ways you wouldn’t even know.
+
+With you, I never feel lonely, I never feel alone, I never feel troubled or down. I’m always just excited to go to bed and wake up for another day with my Sabaa. You truly mean the world to me, and I will always try my best to make you happy and do everything I can to make you feel loved, cared for, and appreciated in every way.
+
+I never would’ve guessed I’d meet someone I could fall in love with this deeply, this quickly and from meeting at Old Navy of all places. I want to spend all my time with you every day and give you the type of love you want and deserve. You truly deserve only the best, and I am prepared to give that to you forever.
+
+I will always be here when you need someone to lean on, and I’ll always have your back through anything, no matter what. I will always love you more than you’ll ever know. Me and Sabaa against the world.
+
+I love you so, so much, Sabaa. Everything you do truly amazes me. You’re so funny and make me smile and laugh every day. You are so talented most of your edits make me want to cry, and the others leave me amazed at how good you are at anything you really set your mind to and take your time with.
+
+You are the most beautiful, sweet, cute, loving soul I have ever met, and I promise to take care of you and your heart every day trying my best to be the man you can trust, love, care for, and miss every day. Every day without you feels like an eternity, and I hate being apart from the woman I love so very much.
+
+To my Sabaa, my love, my world, my cutie 💜💜
+I love you forever</p>
+  </section>
+
+  <section class="flower-section">
+    <div class="flower-wrapper">
+      <div class="pot"></div>
+      <div class="stem"></div>
+      <div class="flower">
+        <div class="petal petal1"></div>
+        <div class="petal petal2"></div>
+        <div class="petal petal3"></div>
+        <div class="petal petal4"></div>
+        <div class="petal petal5"></div>
+        <div class="center"></div>
+      </div>
+      <div class="leaf leaf1"></div>
+      <div class="leaf leaf2"></div>
+    </div>
+    <div class="falling-petal"></div>
+    <div class="falling-petal"></div>
+    <div class="falling-petal"></div>
+  </section>
+
+ <section class="gallery">
+  <h2>My Pretty Sabaa 💖😍</h2>
+  <div class="gallery-grid upgraded-gallery">
+    <img src="Images/sabaa1.jpg" alt="Sabaa">
+    <img src="Images/sabaa2.jpg" alt="Sabaa">
+    <img src="Images/sabaa3.jpg" alt="Sabaa">
+    <img src="Images/sabaa4.jpg" alt="Sabaa">
+    <img src="Images/sabaa5.jpg" alt="Sabaa">
+    <img src="Images/sabaa6.jpg" alt="Sabaa">
+    <img src="Images/sabaa7.jpg" alt="Sabaa">
+    <img src="Images/hercat.jpg" alt="Her Cat">
+    <img src="Images/hercat2.jpg" alt="Her Cat 2">
+  </div>
+</section>
+
+
+
+
+  <footer class="footer">
+    <p>Made with so much Love, by Lucas❤️</p>
+  </footer>
+
+  <button id="mute-toggle">🔊</button>
+
+  <audio id="bg-music" autoplay loop>
+    <source src="Music/romanticSax.mp3" type="audio/mpeg" />
+    Your browser does not support the audio element.
+  </audio>
+
+  <script>
+    const music = document.getElementById('bg-music');
+    music.volume = 0.006;
+
+    document.addEventListener("click", () => {
+      if (music.paused) music.play();
+    });
+
+    const toggleBtn = document.getElementById("mute-toggle");
+    toggleBtn.addEventListener("click", () => {
+      music.muted = !music.muted;
+      toggleBtn.textContent = music.muted ? "🔇" : "🔊";
+    });
+
+    const cuteIcons = ["🦋", "🦝", "💖", "💘", "🌸"];
+    function spawnCuteThing() {
+      const el = document.createElement("div");
+      el.className = "floating-emoji";
+      el.textContent = cuteIcons[Math.floor(Math.random() * cuteIcons.length)];
+      el.style.left = `${Math.random() * 100}vw`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 15000);
+    }
+
+    setInterval(spawnCuteThing, 3000);
+  </script>
+	
+</body>
+</html>

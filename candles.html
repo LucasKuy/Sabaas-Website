@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Light the Candles 🔥</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #ffe6f0, #e6f2ff);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: start;
+      height: 100vh;
+      margin: 0;
+      text-align: center;
+      padding-top: 2rem;
+    }
+
+    h1 {
+      color: #d63384;
+      margin-bottom: 10px;
+    }
+
+    .status {
+      margin-top: 5px;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .progress-bar-container {
+      width: 60%;
+      background-color: #f0f0f0;
+      border-radius: 20px;
+      margin-top: 15px;
+      height: 20px;
+      overflow: hidden;
+      box-shadow: 0 0 6px rgba(0,0,0,0.1);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background-color: #ff69b4;
+      transition: width 0.5s ease;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 80px);
+      grid-gap: 20px;
+      margin-top: 25px;
+    }
+
+    .candle {
+      width: 80px;
+      height: 80px;
+      background-color: #ffc0cb;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .candle.lit {
+      background-color: #ff6f91;
+      box-shadow: 0 0 15px 5px #ff85c1;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 10px;
+      background-color: #d63384;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .popup {
+      position: fixed;
+      top: 20%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: #fff0f7;
+      border: 2px solid #ff69b4;
+      padding: 1.5rem 2rem;
+      border-radius: 20px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      box-shadow: 0 0 30px rgba(0,0,0,0.2);
+      z-index: 10;
+      animation: popupFadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes popupFadeIn {
+      from { opacity: 0; transform: translate(-50%, -30%); }
+      to { opacity: 1; transform: translate(-50%, -50%); }
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>🕯️ Light the Candles Memory Game</h1>
+  <div class="status" id="status">Click Start to Begin</div>
+  <button onclick="startGame()">Start Game</button>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar-container">
+    <div id="progressBar" class="progress-bar"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <!-- Victory Popup -->
+  <div id="victoryPopup" class="popup hidden">
+    🎉 WELL DONE. You Light Up My Heart Sabaa 🕯❤️
+  </div>
+
+  <script>
+    const grid = document.getElementById("grid");
+    const status = document.getElementById("status");
+    const popup = document.getElementById("victoryPopup");
+    const progressBar = document.getElementById("progressBar");
+
+    let sequence = [];
+    let userInput = [];
+    let level = 1;
+    let clickable = false;
+    const totalCandles = 25;
+    const maxLevel = 7;
+
+    const levelMessages = {
+      2: "GOOD JOB SABAA 💖",
+      4: "KEEP GOING SABAA 💪",
+      6: "GO SABAA GOO! 🚀"
+    };
+
+    const candles = [];
+    for (let i = 0; i < totalCandles; i++) {
+      const div = document.createElement("div");
+      div.classList.add("candle");
+      div.innerText = "🕯️";
+      div.dataset.index = i;
+      div.addEventListener("click", () => handleClick(i));
+      grid.appendChild(div);
+      candles.push(div);
+    }
+
+    function startGame() {
+      sequence = [];
+      userInput = [];
+      level = 1;
+      popup.classList.add("hidden");
+      updateProgressBar();
+      status.innerText = `Level ${level}`;
+      nextRound();
+    }
+
+    function updateProgressBar() {
+      const progressPercent = ((level - 1) / maxLevel) * 100;
+      progressBar.style.width = `${progressPercent}%`;
+    }
+
+    function nextRound() {
+      clickable = false;
+      userInput = [];
+      updateProgressBar();
+
+      let msg = levelMessages[level] || `Level ${level}`;
+      status.innerText = msg;
+
+      const next = Math.floor(Math.random() * totalCandles);
+      sequence.push(next);
+      showSequence();
+    }
+
+    function showSequence() {
+      let i = 0;
+      const interval = setInterval(() => {
+        if (i > 0) candles[sequence[i - 1]].classList.remove("lit");
+        if (i < sequence.length) {
+          candles[sequence[i]].classList.add("lit");
+          i++;
+        } else {
+          clearInterval(interval);
+          setTimeout(() => {
+            candles[sequence[sequence.length - 1]].classList.remove("lit");
+            clickable = true;
+            status.innerText = "Now your turn!";
+          }, 500);
+        }
+      }, 700);
+    }
+
+    function handleClick(index) {
+      if (!clickable) return;
+      userInput.push(index);
+      candles[index].classList.add("lit");
+      setTimeout(() => candles[index].classList.remove("lit"), 300);
+
+      const currentStep = userInput.length - 1;
+      if (userInput[currentStep] !== sequence[currentStep]) {
+        status.innerText = "Oops! You lost at level " + level + ". Try again!";
+        clickable = false;
+        return;
+      }
+
+      if (userInput.length === sequence.length) {
+        if (sequence.length === maxLevel) {
+          clickable = false;
+          popup.classList.remove("hidden");
+          progressBar.style.width = "100%";
+          setTimeout(() => {
+            popup.classList.add("hidden");
+            status.innerText = "Click Start to play again!";
+          }, 5000);
+        } else {
+          level++;
+          setTimeout(() => nextRound(), 1000);
+        }
+      }
+    }
+  </script>
+</body>
+</html>

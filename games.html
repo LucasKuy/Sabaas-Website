@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Games for Sabaa 💖</title>
+  <link rel="stylesheet" href="games.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-emoji-splash" aria-hidden="true">🎮💘🦝🌟</div>
+      <h1>
+        <span class="hdr-line">Fun Games</span> 
+        <span class="hdr-line small">for my Cute Sabaa 💖🦝</span>
+      </h1>
+      <nav class="navbar" aria-label="Main">
+        <a href="index.html" class="nav-pill">Home</a>
+        <a href="games.html" class="nav-pill active">Games</a>
+        <a href="about.html" class="nav-pill">Why I Love You</a>
+      </nav>
+    </div>
+    <img src="Images/cooky.jpg" alt="" class="hdr-char hdr-cooky" aria-hidden="true">
+    <img src="Images/ironman.jpg" alt="" class="hdr-char hdr-ironman" aria-hidden="true">
+    <img src="Images/ahri1.jpg" alt="" class="hdr-char hdr-ahri" aria-hidden="true">
+  </header>
+
+  <main class="games-container">
+    <!-- Reaction Game -->
+    <section class="game-box">
+      <h2>💥 Reaction Time Game</h2>
+      <div id="reaction-box">Click to Start</div>
+      <p id="reaction-result"></p>
+    </section>
+
+    <!-- Star Clicker Game -->
+    <section class="game-box">
+      <h2>🌟 Click the BT21s!</h2>
+      <p id="star-score">Score: 0</p>
+      <button id="start-star-game">Start Star Game</button>
+    </section>
+
+    <!-- Memory Game -->
+    <section class="game-box">
+      <h2>🧠 Memory Match</h2>
+      <p id="memory-timer">Time: 0.00s</p>
+      <div id="memory-grid" class="memory-grid"></div>
+      <button id="reset-memory">Reset Game</button>
+    </section>
+
+    <!-- Flappy Bird Game -->
+    <section class="game-box flappy-container">
+      <h2>🦝 Flappy Sabaa</h2>
+      <iframe src="flappy.html" class="flappy-frame" frameborder="0"></iframe>
+    </section>
+
+    <!-- Tic Tac Toe -->
+    <section class="game-box tic-container">
+      <h2>❌ Tic Tac Toe ⭕</h2>
+      <iframe src="tictactoe.html" class="tic-frame" frameborder="0"></iframe>
+    </section>
+
+    <!-- Crossy Road Game -->
+    <section class="game-box crossy-container">
+      <h2>🦝❤️Crossy Sabaa</h2>
+      <iframe src="crossy.html" class="crossy-frame" frameborder="0"></iframe>
+    </section>
+		
+
+    <!-- Maze Game -->
+    <section class="game-box maze-container">
+      <h2>🧩 Maze Adventure</h2>
+      <iframe src="maze.html" class="maze-frame" frameborder="0"></iframe>
+    </section>
+		
+		<!-- Catch the Hearts Game -->
+<section class="game-box catch-container">
+  <h2>💖 Catch the Hearts</h2>
+  <iframe src="catch.html" class="catch-frame" frameborder="0"></iframe>
+</section>
+
+		
+		 <!-- Sabaa Slicer Game -->
+    <section class="game-box slicer-container">
+      <h2>🍓😈 Sabaa Slicer</h2>
+      <iframe src="slicer.html" class="slicer-frame" frameborder="0"></iframe>
+    </section>
+		
+		 <!-- Sabaa Bakery Game -->
+		<section class="bakery-container">
+  
+  <iframe src="baker.html" frameborder="0" class="bakery-frame"></iframe>
+	
+	
+</section>
+
+<!-- Light the Candles Game -->
+<div class="candles-container">
+  <iframe class="candles-frame" src="candles.html" frameborder="0"></iframe>
+</div>
+
+		
+  </main>
+
+  <footer class="footer">
+    <p>Made with so much Love, by Lucas 💘</p>
+  </footer>
+
+  <script src="games.js"></script>
+	<audio id="bg-music" loop></audio>
+<button id="mute-btn">🔊</button>
+<script src="games-music.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flappy Sabaa 🦝</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100vh;
+      background: linear-gradient(to bottom right, #ffe0ec, #cce7ff);
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      color: #ff5c8a;
+      font-size: 2.4rem;
+      margin: 8px 0;
+    }
+
+    #score {
+      position: absolute;
+      top: 18px;
+      background: white;
+      color: #ff5c8a;
+      padding: 10px 22px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      border-radius: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      z-index: 2;
+    }
+
+    #gameCanvas {
+      border-radius: 20px;
+      background: linear-gradient(to bottom, #dff9fb, #c7ecee);
+      max-height: 90vh;
+      max-width: 95vw;
+    }
+  </style>
+</head>
+<body>
+  <h1>Flappy Sabaa 🦝</h1>
+  <div id="score">Score: 0</div>
+  <canvas id="gameCanvas" width="500" height="600"></canvas>
+  <audio id="bgMusic" src="Music/Saxophone.mp3" loop></audio>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const scoreDisplay = document.getElementById("score");
+    const bgMusic = document.getElementById("bgMusic");
+    bgMusic.volume = 0.007;
+
+    let raccoon = {
+      x: 80,
+      y: 300,
+      size: 45,
+      velocity: 0,
+      gravity: 0.12,
+      jump: -3.4,
+      alive: true,
+      started: false
+    };
+
+    let pipes = [];
+    let score = 0;
+    let frames = 0;
+    let deathTimer = 0;
+
+    function resetGame() {
+      raccoon.y = 300;
+      raccoon.velocity = 0;
+      raccoon.alive = true;
+      raccoon.started = false;
+      pipes = [];
+      score = 0;
+      deathTimer = 0;
+      updateScore();
+      bgMusic.play();
+    }
+
+    function updateScore() {
+      scoreDisplay.textContent = "Score: " + score;
+    }
+
+    function drawRaccoon() {
+      ctx.font = raccoon.size + "px Arial";
+      ctx.fillText("🦝", raccoon.x, raccoon.y);
+    }
+
+    function drawPipes() {
+      pipes.forEach(pipe => {
+        ctx.fillStyle = "#6c5ce7";
+        ctx.beginPath();
+        ctx.moveTo(pipe.x, pipe.top);
+        ctx.lineTo(pipe.x, 0);
+        ctx.lineTo(pipe.x + pipe.width, 0);
+        ctx.lineTo(pipe.x + pipe.width, pipe.top);
+        ctx.quadraticCurveTo(pipe.x + pipe.width / 2, pipe.top + 20, pipe.x, pipe.top);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(pipe.x, pipe.bottom);
+        ctx.lineTo(pipe.x, canvas.height);
+        ctx.lineTo(pipe.x + pipe.width, canvas.height);
+        ctx.lineTo(pipe.x + pipe.width, pipe.bottom);
+        ctx.quadraticCurveTo(pipe.x + pipe.width / 2, pipe.bottom - 20, pipe.x, pipe.bottom);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(0,0,0,0.08)";
+        ctx.fillRect(pipe.x + pipe.width, 0, 6, pipe.top);
+        ctx.fillRect(pipe.x + pipe.width, pipe.bottom, 6, canvas.height - pipe.bottom);
+      });
+    }
+
+    function drawClouds() {
+      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      for (let i = 0; i < 6; i++) {
+        let offsetX = (frames * 0.2 + i * 150) % (canvas.width + 100) - 100;
+        let y = 40 + (i % 3) * 50;
+        ctx.beginPath();
+        ctx.arc(offsetX, y, 25, 0, Math.PI * 2);
+        ctx.arc(offsetX + 30, y, 35, 0, Math.PI * 2);
+        ctx.arc(offsetX + 60, y, 25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function generatePipe() {
+      let gap = 190;
+      let offset = Math.floor(Math.random() * 80) - 40;
+      let baseTop = Math.random() * 140 + 60;
+      let top = Math.max(40, Math.min(canvas.height - gap - 40, baseTop + offset));
+      let bottom = top + gap;
+
+      pipes.push({
+        x: canvas.width,
+        width: 45,
+        top: top,
+        bottom: bottom
+      });
+    }
+
+    function updatePipes() {
+      pipes.forEach(pipe => pipe.x -= 2.2);
+      if (pipes.length > 0 && pipes[0].x + pipes[0].width < 0) {
+        pipes.shift();
+        score++;
+        updateScore();
+      }
+    }
+
+    function checkCollision() {
+      for (let pipe of pipes) {
+        if (
+          raccoon.x + 20 < pipe.x + pipe.width &&
+          raccoon.x + raccoon.size - 10 > pipe.x &&
+          (raccoon.y + 10 < pipe.top || raccoon.y + raccoon.size - 10 > pipe.bottom)
+        ) {
+          raccoon.alive = false;
+        }
+      }
+
+      if (raccoon.y > canvas.height - raccoon.size || raccoon.y < 0) {
+        raccoon.alive = false;
+      }
+    }
+
+    function gameLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawClouds();
+
+      if (raccoon.alive && raccoon.started) {
+        raccoon.velocity += raccoon.gravity;
+        raccoon.y += raccoon.velocity;
+        if (frames % 160 === 0) generatePipe();
+        updatePipes();
+        checkCollision();
+      }
+
+      if (!raccoon.alive) {
+        deathTimer++;
+        if (deathTimer > 500) {
+          bgMusic.pause();
+        }
+      }
+
+      drawRaccoon();
+      drawPipes();
+
+      if (!raccoon.alive) {
+        ctx.fillStyle = "#ff5c8a";
+        ctx.font = "26px Poppins";
+        ctx.fillText("Game Over 💔", canvas.width / 2 - 90, canvas.height / 2 - 10);
+        ctx.font = "18px Poppins";
+        ctx.fillText("Click to try again", canvas.width / 2 - 80, canvas.height / 2 + 20);
+      }
+
+      frames++;
+      requestAnimationFrame(gameLoop);
+    }
+
+    canvas.addEventListener("click", () => {
+      if (!raccoon.alive) {
+        resetGame();
+      } else {
+        raccoon.started = true;
+        raccoon.velocity = raccoon.jump;
+        if (bgMusic.paused) {
+          bgMusic.play();
+        }
+      }
+    });
+
+    resetGame();
+    gameLoop();
+  </script>
+</body>
+</html>

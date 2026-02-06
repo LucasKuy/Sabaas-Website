@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catch the Hearts</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to bottom, #ffe0ec, #ffffff);
+      font-family: 'Poppins', sans-serif;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin-top: 20px;
+      color: #ff5c8a;
+    }
+
+    canvas {
+      background-color: #fff;
+      border: 4px solid #ff5c8a;
+      border-radius: 16px;
+      display: none;
+      margin: 20px auto;
+    }
+
+    #startButton {
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      background-color: #ff5c8a;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 40px;
+      transition: transform 0.2s;
+    }
+
+    #startButton:hover {
+      transform: scale(1.05);
+    }
+
+    #scoreDisplay, #timerDisplay, #livesDisplay {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #ff5c8a;
+      margin-top: 10px;
+    }
+
+    #victoryPopup {
+      display: none;
+      position: fixed;
+      top: 30%;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: white;
+      border: 5px solid #ff5c8a;
+      padding: 30px;
+      border-radius: 16px;
+      font-size: 1.2rem;
+      color: #ff5c8a;
+      z-index: 1000;
+    }
+
+    #victoryPopup img {
+      margin-top: 10px;
+      width: 180px;
+    }
+
+    .emojiRain {
+      position: fixed;
+      top: -50px;
+      font-size: 30px;
+      animation: fall 2s linear forwards;
+      z-index: 999;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(100vh);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>💖 Catch the Hearts 💖</h1>
+  <div id="scoreDisplay">Score: 0</div>
+  <div id="timerDisplay">Time Left: 30s</div>
+  <div id="livesDisplay">Lives: ❤️❤️</div>
+  <canvas id="gameCanvas" width="500" height="600"></canvas>
+  <button id="startButton">Click to Play</button>
+  <div id="victoryPopup"></div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const livesDisplay = document.getElementById('livesDisplay');
+    const startButton = document.getElementById('startButton');
+    const victoryPopup = document.getElementById('victoryPopup');
+
+    let player = { x: 200, y: 550, width: 80, height: 40 };
+    let hearts = [];
+    let score = 0;
+    let timeLeft = 30;
+    let timerInterval;
+    let spawnInterval;
+    let superHeartTimeouts = [];
+    let gameStarted = false;
+    let bombsHit = 0;
+
+    function drawPlayer() {
+      ctx.beginPath();
+      ctx.fillStyle = "#ff5c8a";
+      ctx.fillRect(player.x, player.y, player.width, player.height);
+      ctx.fillStyle = "#fff";
+      ctx.font = "28px Arial";
+      ctx.fillText("🧺", player.x + 20, player.y + 32);
+    }
+
+    function spawnHeart() {
+      const rand = Math.random();
+      let emoji = "❤️";
+      let type = "normal";
+
+      if (rand < 0.4) {
+        emoji = "💣";
+        type = "bomb";
+      }
+
+      hearts.push({
+        x: Math.random() * (canvas.width - 40),
+        y: -40,
+        size: 30,
+        speed: 2 + Math.random() * 2,
+        emoji,
+        type
+      });
+    }
+
+    function spawnSuperHeart() {
+      hearts.push({
+        x: Math.random() * (canvas.width - 40),
+        y: -40,
+        size: 50,
+        speed: 4,
+        emoji: "💖",
+        type: "super"
+      });
+    }
+
+    function drawHearts() {
+      hearts.forEach(h => {
+        ctx.font = `${h.size}px serif`;
+        ctx.fillText(h.emoji, h.x, h.y);
+      });
+    }
+
+    function startEmojiRain() {
+      const emojis = ["🎉", "🦝"];
+      for (let i = 0; i < 30; i++) {
+        const span = document.createElement("span");
+        span.className = "emojiRain";
+        span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        span.style.left = Math.random() * 90 + "vw";
+        span.style.animationDuration = (1.5 + Math.random()) + "s";
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 2000);
+      }
+    }
+
+    function updateGame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawPlayer();
+      drawHearts();
+
+      hearts.forEach((h, i) => {
+        h.y += h.speed;
+        if (
+          h.x < player.x + player.width &&
+          h.x + h.size > player.x &&
+          h.y < player.y + player.height &&
+          h.y + h.size > player.y
+        ) {
+          if (h.type === "normal") score++;
+          else if (h.type === "super") {
+            score += 5;
+            startEmojiRain();
+          }
+          else if (h.type === "bomb") bombsHit++;
+          hearts.splice(i, 1);
+        }
+      });
+
+      hearts = hearts.filter(h => h.y < canvas.height);
+      scoreDisplay.textContent = `Score: ${score}`;
+      livesDisplay.textContent = `Lives: ${'❤️'.repeat(2 - bombsHit)}`;
+
+      if (bombsHit >= 2) endGame(true);
+      else if (gameStarted) requestAnimationFrame(updateGame);
+    }
+
+    function startGame() {
+      gameStarted = true;
+      score = 0;
+      timeLeft = 30;
+      bombsHit = 0;
+      hearts = [];
+      player.x = 200;
+      startButton.style.display = 'none';
+      canvas.style.display = 'block';
+      timerDisplay.textContent = `Time Left: ${timeLeft}s`;
+      scoreDisplay.textContent = `Score: ${score}`;
+      livesDisplay.textContent = `Lives: ❤️❤️`;
+
+      spawnInterval = setInterval(spawnHeart, 300);
+
+      [5, 15, 25].forEach(sec => {
+        const t = setTimeout(spawnSuperHeart, sec * 1000);
+        superHeartTimeouts.push(t);
+      });
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = `Time Left: ${timeLeft}s`;
+        if (timeLeft <= 0) endGame(false);
+      }, 1000);
+
+      requestAnimationFrame(updateGame);
+    }
+
+    function endGame(fromBomb) {
+      gameStarted = false;
+      clearInterval(spawnInterval);
+      clearInterval(timerInterval);
+      superHeartTimeouts.forEach(t => clearTimeout(t));
+      victoryPopup.innerHTML = fromBomb
+        ? `💣 You hit 2 bombs! But you scored ${score} hearts!<br><img src="Images/funnytonystark.jpg" alt="Boom" />`
+        : `🎉 You caught ${score} hearts in 30 seconds! 💘<br><img src="Images/funnytonystark2.jpg" alt="Victory" />`;
+      victoryPopup.style.display = "block";
+      setTimeout(() => victoryPopup.style.display = "none", 5000);
+      startButton.style.display = 'block';
+      canvas.style.display = 'none';
+    }
+
+    document.addEventListener("keydown", e => {
+      if (!gameStarted) return;
+      if (e.key === "ArrowLeft") player.x -= 50;
+      if (e.key === "ArrowRight") player.x += 50;
+      player.x = Math.max(0, Math.min(player.x, canvas.width - player.width));
+    });
+
+    startButton.addEventListener("click", startGame);
+  </script>
+</body>
+</html>

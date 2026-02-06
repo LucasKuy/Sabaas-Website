@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Crossy Sabaa 🦝❤️</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #fffafc;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      margin: 40px auto 20px;
+      border: 4px solid #ff5c8a;
+      border-radius: 10px;
+    }
+
+    #timer {
+      position: absolute;
+      top: 10px;
+      left: 20px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #ff5c8a;
+      background-color: rgba(255, 240, 245, 0.8);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    #victory {
+      position: absolute;
+      top: 25%;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #fff0f5;
+      border: 2px solid #ff5c8a;
+      border-radius: 12px;
+      padding: 20px 30px;
+      font-size: 1.5rem;
+      color: #ff5c8a;
+      font-weight: bold;
+      display: none;
+      z-index: 10;
+      text-align: center;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: #ff5c8a;
+      animation: fall 4s linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(700px) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="timer">Time: 0.00s</div>
+  <canvas id="crossyCanvas" width="700" height="600"></canvas>
+  <div id="victory">🎉 You Made It, Sabaa! 🦝💖<br><span id="final-time"></span></div>
+
+  <script>
+    const canvas = document.getElementById("crossyCanvas");
+    const ctx = canvas.getContext("2d");
+    const victoryPopup = document.getElementById("victory");
+    const timerDisplay = document.getElementById("timer");
+    const finalTimeDisplay = document.getElementById("final-time");
+
+    let player = { x: 350, y: 550, size: 12 };
+    let cars = [];
+    const lanes = 5;
+    const laneHeight = 100;
+
+    let startTime = 0;
+    let timerRunning = false;
+    let timerInterval;
+    let gameStarted = false;
+
+    function formatTime(ms) {
+      return (ms / 1000).toFixed(2) + "s";
+    }
+
+    function updateTimerDisplay() {
+      if (timerRunning) {
+        const currentTime = Date.now();
+        timerDisplay.textContent = "Time: " + formatTime(currentTime - startTime);
+      }
+    }
+
+    function startTimer() {
+      startTime = Date.now();
+      timerRunning = true;
+      timerInterval = setInterval(updateTimerDisplay, 100);
+    }
+
+    function stopTimer() {
+      timerRunning = false;
+      clearInterval(timerInterval);
+    }
+
+    function createCars() {
+      cars = [];
+      for (let i = 0; i < lanes; i++) {
+        const carCount = 3 + Math.floor(Math.random() * 3); // 3 to 5 cars per lane
+        for (let j = 0; j < carCount; j++) {
+          cars.push({
+            x: Math.random() * canvas.width,
+            y: i * laneHeight + 30,
+            width: 30,
+            height: 15,
+            speed: (2 + Math.random() * 1.5) * (Math.random() > 0.5 ? 1 : -1),
+            color: randomColor()
+          });
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#a2f3a2";
+      ctx.fillRect(0, 0, canvas.width, 50);
+
+      ctx.font = `${player.size * 2}px serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🦝", player.x, player.y);
+
+      for (const car of cars) {
+        ctx.fillStyle = car.color;
+        ctx.fillRect(car.x, car.y, car.width, car.height);
+      }
+    }
+
+    function update() {
+      if (!timerRunning) return;
+
+      for (const car of cars) {
+        car.x += car.speed;
+        if (car.x > canvas.width + 60) car.x = -60;
+        if (car.x < -60) car.x = canvas.width + 60;
+
+        if (
+          player.x + player.size > car.x &&
+          player.x - player.size < car.x + car.width &&
+          player.y + player.size > car.y &&
+          player.y - player.size < car.y + car.height
+        ) {
+          resetGame();
+        }
+      }
+
+      if (player.y < 50) showVictory();
+    }
+
+    function showVictory() {
+      stopTimer();
+      const timeTaken = Date.now() - startTime;
+      finalTimeDisplay.textContent = `Your time: ${formatTime(timeTaken)}`;
+      victoryPopup.style.display = "block";
+      launchConfetti();
+
+      setTimeout(() => {
+        victoryPopup.style.display = "none";
+        clearConfetti();
+        resetGame();
+      }, 4000);
+    }
+
+    function resetGame() {
+      player.x = 350;
+      player.y = 550;
+      stopTimer();
+      timerDisplay.textContent = "Time: 0.00s";
+      gameStarted = false;
+      createCars();
+    }
+
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    canvas.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      if (!gameStarted) {
+        gameStarted = true;
+        startTimer();
+      }
+
+      if (e.button === 0) {
+        player.y -= 40;
+      } else if (e.button === 2) {
+        player.y += 40;
+      }
+
+      if (player.x < player.size) player.x = player.size;
+      if (player.x > canvas.width - player.size) player.x = canvas.width - player.size;
+      if (player.y > canvas.height - player.size) player.y = canvas.height - player.size;
+    });
+
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    function launchConfetti() {
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement("div");
+        confetti.className = "confetti";
+        confetti.style.left = Math.random() * window.innerWidth + "px";
+        confetti.style.backgroundColor = randomColor();
+        confetti.style.animationDuration = 2 + Math.random() * 2 + "s";
+        document.body.appendChild(confetti);
+      }
+    }
+
+    function clearConfetti() {
+      document.querySelectorAll(".confetti").forEach(c => c.remove());
+    }
+
+    function randomColor() {
+      const colors = ["#ff5c8a", "#ffd700", "#a2f3a2", "#add8e6", "#ffa07a"];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    createCars();
+    gameLoop();
+  </script>
+</body>
+</html>

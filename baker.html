@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sabaa's Bakery 🧁</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #ffe6f0, #e6f2ff);
+      text-align: center;
+      background-image: url('Images/bakerybg.jpg');
+      background-size: cover;
+      background-attachment: fixed;
+    }
+
+    h1 {
+      padding-top: 1rem;
+      font-size: 2rem;
+      color: #d63384;
+    }
+
+    .game-area {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 1rem;
+      background-color: rgba(255, 240, 246, 0.95);
+      border-radius: 1rem;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    .customer-face {
+      font-size: 3rem;
+      animation: popIn 0.5s ease;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0); }
+      100% { transform: scale(1); }
+    }
+
+    .order-display {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .cupcake-area {
+      margin-top: 10px;
+      margin-bottom: 10px;
+      padding: 10px;
+      border: 2px dashed #ffa6c9;
+      min-height: 100px;
+      border-radius: 1rem;
+      background-color: #fff;
+    }
+
+    .ingredients {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .ingredient {
+      font-size: 2rem;
+      cursor: grab;
+      padding: 8px 12px;
+      border-radius: 0.5rem;
+      background: #ffccf2;
+      border: 2px solid #ff85c1;
+      user-select: none;
+      transition: transform 0.2s ease, rotate 0.2s;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .ingredient:hover {
+      transform: scale(1.2) rotate(10deg);
+    }
+
+    .progress-bar {
+      height: 15px;
+      width: 100%;
+      background: #eee;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(to right, #ff69b4, #ff85c1);
+      transition: width 0.1s;
+    }
+
+    .score-lives {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.2rem;
+      padding: 0 10px;
+    }
+
+    .celebration, .victory-screen, .lose-screen {
+      position: absolute;
+      top: 30%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff8f9;
+      padding: 2rem;
+      border-radius: 1rem;
+      border: 2px solid #ffb3c6;
+      box-shadow: 0 0 30px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 1000;
+    }
+
+    .confetti, .raccoon {
+      font-size: 3rem;
+      animation: float 1s ease-in-out;
+    }
+
+    .buttons {
+      margin: 1rem 0;
+    }
+
+    .btn {
+      background-color: #ff69b4;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 1rem;
+      color: white;
+      font-size: 1rem;
+      margin: 0 10px;
+      cursor: pointer;
+    }
+
+    .bubble {
+      font-style: italic;
+      background: #fff5fb;
+      display: inline-block;
+      border: 1px solid #ffb3d1;
+      padding: 4px 10px;
+      border-radius: 12px;
+      margin: 6px auto;
+      animation: floatUp 1.5s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(-10px); }
+    }
+
+    @keyframes float {
+      0% { transform: translateY(-20px); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(0); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1>🧁 Sabaa's Bakery</h1>
+  <div class="game-area">
+    <div class="score-lives">
+      <div>Score: <span id="score">0</span></div>
+      <div>Lives: <span id="lives">3 ❤️</span></div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress"></div>
+    </div>
+    <div class="customer-face" id="customer">😊</div>
+    <div class="bubble" id="bubble"></div>
+    <div class="order-display">Customer wants: <span id="order">...</span></div>
+    <div class="cupcake-area" id="cupcake-area">Drop ingredients here!</div>
+    <div class="ingredients" id="ingredient-tray"></div>
+    <div class="buttons">
+      <button class="btn" onclick="startGame()">Start</button>
+      <button class="btn" onclick="resetGame()">Reset</button>
+    </div>
+  </div>
+
+  <div class="celebration" id="celebration">
+    <div class="confetti">🎉🎉🎉</div>
+    <div class="raccoon">🦝 Complete Order!</div>
+  </div>
+
+  <div class="victory-screen" id="victory-screen">
+    <h2>You served all the happy customers! 🎉</h2>
+    <p>Sabaa’s Bakery is a hit!</p>
+    <div style="font-size: 3rem;">🦝🧁🦝</div>
+    <button class="btn" onclick="resetGame()">Play Again</button>
+  </div>
+
+  <div class="lose-screen" id="lose-screen">
+    <h2>Customer was upset 😢</h2>
+    <p>Try again to make Sabaa proud!</p>
+    <button class="btn" onclick="resetGame()">Try Again</button>
+  </div>
+
+  <script>
+    const allIngredients = ["🍫","🍭","🧁","🍪","🍬"];
+    let order = [], dropped = [], score = 0, lives = 3;
+    let timer, isRunning = false, timeLeftPercent = 100;
+
+    function createTray() {
+      const tray = document.getElementById("ingredient-tray");
+      tray.innerHTML = "";
+      allIngredients.forEach(i => {
+        const el = document.createElement("div");
+        el.className = "ingredient";
+        el.innerText = i;
+        el.setAttribute("draggable", true);
+        el.addEventListener("dragstart", e => {
+          e.dataTransfer.setData("text", i);
+        });
+        tray.appendChild(el);
+      });
+    }
+
+    function startGame() {
+      if (isRunning) return;
+      isRunning = true;
+      score = 0; lives = 3;
+      updateDisplay();
+      document.getElementById("lose-screen").style.display = "none";
+      document.getElementById("victory-screen").style.display = "none";
+      newOrder();
+    }
+
+    function resetGame() {
+      isRunning = false;
+      score = 0; lives = 3;
+      order = []; dropped = [];
+      updateDisplay();
+      document.getElementById("order").innerText = "...";
+      document.getElementById("cupcake-area").innerText = "Drop ingredients here!";
+      document.getElementById("progress").style.width = "100%";
+      document.getElementById("lose-screen").style.display = "none";
+      document.getElementById("victory-screen").style.display = "none";
+    }
+
+    function updateDisplay() {
+      document.getElementById("score").innerText = score;
+      document.getElementById("lives").innerText = `${lives} ❤️`;
+    }
+
+    function newOrder() {
+      if (!isRunning) return;
+      if (score >= 15) {
+        isRunning = false;
+        document.getElementById("victory-screen").style.display = "block";
+        return;
+      }
+      showBubble("What a yummy idea!");
+      const count = Math.floor(Math.random() * 3) + 2;
+      order = [];
+      for (let i = 0; i < count; i++) {
+        order.push(allIngredients[Math.floor(Math.random() * allIngredients.length)]);
+      }
+      dropped = [];
+      document.getElementById("cupcake-area").innerText = "Drop ingredients here!";
+      document.getElementById("order").innerText = order.join(" ");
+      document.getElementById("customer").innerText = "😊";
+      startTimer();
+    }
+
+    document.getElementById("cupcake-area").addEventListener("dragover", e => e.preventDefault());
+    document.getElementById("cupcake-area").addEventListener("drop", e => {
+      e.preventDefault();
+      const data = e.dataTransfer.getData("text");
+      dropped.push(data);
+      document.getElementById("cupcake-area").innerText = dropped.join(" ");
+      if (dropped.length === order.length) checkOrder();
+    });
+
+    function checkOrder() {
+      stopTimer();
+      if (dropped.join(" ") === order.join(" ")) {
+        let bonus = 1;
+        if (timeLeftPercent > 65) {
+          bonus = 3;
+          showBubble("Perfect timing!");
+        } else if (timeLeftPercent > 30) {
+          bonus = 2;
+          showBubble("Nice work!");
+        } else {
+          bonus = 1;
+          showBubble("Cutting it close!");
+        }
+        score += bonus;
+        updateDisplay();
+        showCelebration();
+        setTimeout(newOrder, 1500);
+      } else {
+        lives--;
+        updateDisplay();
+        if (lives <= 0) {
+          isRunning = false;
+          document.getElementById("lose-screen").style.display = "block";
+        } else {
+          showBubble("Wrong order!");
+          setTimeout(newOrder, 1500);
+        }
+      }
+    }
+
+    function showCelebration() {
+      const el = document.getElementById("celebration");
+      el.style.display = "block";
+      setTimeout(() => {
+        el.style.display = "none";
+      }, 1500);
+    }
+
+    function showBubble(msg) {
+      const bubble = document.getElementById("bubble");
+      bubble.innerText = msg;
+      setTimeout(() => bubble.innerText = "", 2000);
+    }
+
+    function startTimer() {
+      let width = 100;
+      timeLeftPercent = 100;
+      timer = setInterval(() => {
+        width -= 3;
+        timeLeftPercent = width;
+        document.getElementById("progress").style.width = `${width}%`;
+
+        if (width <= 70 && width > 30) {
+          document.getElementById("customer").innerText = "😐";
+        } else if (width <= 30) {
+          document.getElementById("customer").innerText = "😠";
+        }
+
+        if (width <= 0) {
+          clearInterval(timer);
+          lives--;
+          updateDisplay();
+          if (lives <= 0) {
+            isRunning = false;
+            document.getElementById("lose-screen").style.display = "block";
+          } else {
+            showBubble("Too slow!");
+            setTimeout(newOrder, 1000);
+          }
+        }
+      }, 110);
+    }
+
+    function stopTimer() {
+      clearInterval(timer);
+      document.getElementById("progress").style.width = `100%`;
+    }
+
+    window.onload = createTray;
+  </script>
+</body>
+</html>
